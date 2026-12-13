@@ -210,7 +210,18 @@ public final class PFRicohUSBSDKBridge implements USBInterface
                     }
 
                     Map<String, String> env = pb.environment();
-                    env.put("LD_LIBRARY_PATH", cwd + "/bin/");
+
+                    // macOS's dyld reads DYLD_LIBRARY_PATH; Linux's loader reads LD_LIBRARY_PATH.
+                    // Setting only the latter left the macOS driver unable to find its own dylib.
+                    if (IS_MAC)
+                    {
+                        env.put("DYLD_LIBRARY_PATH", cwd + "/bin/");
+                    }
+                    else
+                    {
+                        env.put("LD_LIBRARY_PATH", cwd + "/bin/");
+                    }
+
                     conn = pb.start();
                 }
 
